@@ -1,0 +1,7 @@
+[build]
+  publish = "app/static"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
