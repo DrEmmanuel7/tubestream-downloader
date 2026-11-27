@@ -49,6 +49,11 @@ def get_base_ydl_opts() -> Dict[str, Any]:
         'geo_bypass': True,
         'windowsfilenames': True,
         'remote_components': ['ejs:github'],
+        'extractor_args': {
+            'youtube': {
+                'player_client': ['android', 'ios', 'tv', 'web', 'mweb']
+            }
+        },
     }
 
     if ffmpeg_exe:
