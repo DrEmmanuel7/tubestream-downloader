@@ -11,7 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // ------------------------------------------
 // Configuration du Backend API
 // ------------------------------------------
-let API_BASE_URL = localStorage.getItem('tubestream_api_url') || '';
+const DEFAULT_RENDER_BACKEND = 'https://tubestream-backend.onrender.com';
+let API_BASE_URL = localStorage.getItem('tubestream_api_url') || (window.location.hostname.includes('netlify.app') ? DEFAULT_RENDER_BACKEND : '');
 
 function openBackendModal() {
     const modal = document.getElementById('backend-modal');
@@ -221,7 +222,11 @@ async function handleFetchInfo(forcePlaylist = false) {
         }
 
     } catch (err) {
-        showError(err.message || "Une erreur est survenue lors de l'analyse.");
+        let msg = err.message || "Une erreur est survenue lors de l'analyse.";
+        if (msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.includes("Unexpected token")) {
+            msg = "Impossible de joindre le serveur backend. Si vous utilisez Render, le serveur gratuit peut être en train de démarrer (patientez ~30 secondes). Sinon, vérifiez l'URL du backend dans les paramètres.";
+        }
+        showError(msg);
     } finally {
         btnAnalyze.disabled = false;
         btnText.textContent = "Analyser le lien";

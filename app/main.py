@@ -36,6 +36,10 @@ app.add_middleware(
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+@app.get("/api/health")
+async def health_check():
+    return {"status": "ok", "service": "tubestream-backend"}
+
 @app.get("/style.css")
 async def get_css():
     return FileResponse(os.path.join(STATIC_DIR, "style.css"), media_type="text/css")

@@ -1,8 +1,9 @@
 FROM python:3.11-slim
 
-# Installer FFmpeg et les certificats SSL à jour
+# Installer FFmpeg, Node.js (pour les défis JS YouTube) et certificats
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
+    nodejs \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
@@ -21,5 +22,5 @@ RUN mkdir -p downloads
 ENV PORT=8000
 EXPOSE 8000
 
-# Lancer uvicorn en écoutant sur le port dynamique fourni par l'hébergeur
+# Lancer uvicorn en écoutant sur le port fourni par Render
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]
