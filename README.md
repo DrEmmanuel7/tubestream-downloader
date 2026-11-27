@@ -1,54 +1,67 @@
-# 🎥 TubeStream - Téléchargeur YouTube Privé & Sécurisé
+# 🎥 TubeStream Pro - Téléchargeur YouTube & YouTube Music Privé
 
-Une alternative 100% propre, privée et sans publicité aux sites tiers comme SaveFrom (qui injectent souvent des publicités douteuses ou des redirections trompeuses).
-
-## 🚀 Caractéristiques
-
-- **🛡️ 100% Sûr et Local** : Tourne sur votre propre machine. Zéro publicité, zéro traqueur, zéro risque de virus.
-- **🎬 Résolutions Multiples** : Téléchargement jusqu'en 1080p, 2K ou 4K selon la vidéo (avec assemblage automatique du flux audio et vidéo via FFmpeg).
-- **🎵 Extraction Audio MP3** : Extrait et convertit en MP3 jusqu'à 320 kbps.
-- **⚡ Moteur Haute Performance** : Propulsé par `yt-dlp` (le projet open source de référence mondial) et `FastAPI`.
-- **✨ Interface Moderne** : Thème sombre épuré, bouton coller automatique, aperçu de la miniature et barre de progression en temps réel.
+Une alternative 100% propre, rapide, privée et sans publicité aux sites tiers douteux. Tourne sur votre propre machine avec moteur FFmpeg haute performance embarqué.
 
 ---
 
-## 💻 Démarrage Rapide
+## 🚀 Nouvelles Fonctionnalités Majeures (v2.0)
 
-### Méthode 1 : En 1 Clic (Recommandé sous Windows)
+- **🛡️ FFmpeg Portable Embarqué** : Aucun besoin d'installer FFmpeg sur votre machine ou de configurer le PATH Windows. Le moteur gère l'assemblage 1080p/4K et l'extraction MP3 320 kbps de manière totalement autonome.
+- **🎶 Support Complet YouTube Music & Clips** : Détection et résolution automatique des défis JavaScript de YouTube grâce à Node.js et `ejs:github` pour éviter tout blocage ou téléchargement avorté.
+- **📦 Téléchargement de Playlists en 1 Clic** :
+  - Détection automatique des playlists et albums.
+  - Vue détaillée avec sélection interactive (tout sélectionner, sélection par morceau).
+  - Téléchargement et compression de toute la sélection dans une archive **`.ZIP`**.
+- **▶ Lecteur Multimédia Intégré** : Prévisualisez et écoutez directement les vidéos et morceaux avant de les enregistrer.
+- **📜 Historique Local des Téléchargements** : Sauvegarde locale de vos téléchargements récents avec bouton pour relancer instantanément.
+- **🧹 Nettoyage Automatique & Manuel** : Purge automatique des fichiers temporaires après expiration pour préserver votre espace disque.
+- **⚡ Environnement Virtuel Automatisé** : `start.bat` configure et lance un environnement isolé `.venv` sans polluer votre Python global.
+
+---
+
+## 💻 Démarrage Rapide sous Windows
+
+### Méthode Recommandée (En 1 Clic)
 Double-cliquez simplement sur le fichier :
 ```
 start.bat
 ```
-Ce script vérifie les dépendances Python, démarre le serveur local et ouvre automatiquement votre navigateur sur `http://localhost:8000`.
+Le script configure automatiquement l'environnement virtuel, vérifie les dépendances et ouvre l'interface sur `http://localhost:8000`.
 
 ---
 
-### Méthode 2 : En ligne de commande (PowerShell / CMD)
-1. Installez les dépendances :
+### Méthode Manuelle (PowerShell / Terminal)
+1. Activez ou créez l'environnement virtuel :
    ```powershell
-   python -m pip install -r requirements.txt
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
    ```
-2. Lancez le serveur :
+2. Installez les dépendances :
    ```powershell
-   python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+   pip install -r requirements.txt
    ```
-3. Ouvrez votre navigateur sur : [http://localhost:8000](http://localhost:8000)
+3. Lancez le serveur :
+   ```powershell
+   uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
+4. Ouvrez votre navigateur sur [http://localhost:8000](http://localhost:8000).
 
 ---
 
 ## 🛠️ Structure du Projet
 
 ```
-yt-downloader/
+tubestream-downloader/
 ├── app/
 │   ├── __init__.py
-│   ├── main.py            # API FastAPI (routes de scan et téléchargement)
-│   ├── downloader.py      # Moteur d'extraction yt-dlp & conversion FFmpeg
-│   └── static/            # Interface utilisateur
-│       ├── index.html     # Page Web TailwindCSS & Lucide Icons
-│       ├── app.js         # Logique frontend (appels API, progression)
-│       └── style.css      # Design et animations
-├── downloads/             # Dossier où sont assemblés les fichiers temporaires
-├── requirements.txt       # Bibliothèques Python requises
-└── start.bat              # Lanceur rapide Windows
+│   ├── main.py            # API FastAPI (routes unitaire, playlist, purge)
+│   ├── downloader.py      # Moteur yt-dlp, FFmpeg embarqué & archivage ZIP
+│   └── static/            # Interface utilisateur moderne
+│       ├── index.html     # Page Web TailwindCSS, Lecteur & Playlists
+│       ├── app.js         # Logique frontend, gestion d'historique & polling
+│       └── style.css      # Thème sombre épuré & scrollbars
+├── downloads/             # Dossier temporaire nettoyé automatiquement
+├── requirements.txt       # Dépendances (FastAPI, yt-dlp, imageio-ffmpeg)
+├── start.bat              # Lanceur Windows automatisé avec .venv
+└── test_app.py            # Tests de validation unitaire
 ```

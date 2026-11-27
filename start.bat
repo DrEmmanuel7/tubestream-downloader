@@ -1,37 +1,51 @@
 @echo off
 chcp 65001 > nul
-title TubeStream - Téléchargeur YouTube Privé & Public
+title TubeStream Pro - Studio Privé & Sécurisé
 
-echo ========================================================
-echo        TubeStream - Téléchargeur YouTube Privé
-echo        100%% Sécurisé • Sans Publicités • Zéro Malware
-echo ========================================================
+echo ===================================================================
+echo     🎥 TubeStream Pro - Téléchargeur YouTube & YouTube Music
+echo     100%% Sécurisé • Moteur FFmpeg Embarqué • Playlists en ZIP
+echo ===================================================================
 echo.
 
 cd /d "%~dp0"
 
-echo [1/3] Vérification des dépendances Python...
-python -m pip install --quiet --upgrade -r requirements.txt
+REM 1. Vérification de Python
+where python >nul 2>nul
 if %errorlevel% neq 0 (
-    echo [ERREUR] Impossible d'installer les dépendances Python.
+    echo [ERREUR] Python n'est pas détecté sur votre système.
+    echo Veuillez installer Python depuis https://www.python.org/downloads/
     pause
     exit /b
 )
 
-echo [2/3] Démarrage du tunnel public sécurisé Cloudflare...
-if exist "cloudflared.exe" (
-    start "TubeStream Public Tunnel" /min cloudflared.exe tunnel --url http://127.0.0.1:8000
+REM 2. Création de l'environnement virtuel .venv si absent
+if not exist ".venv\Scripts\python.exe" (
+    echo [1/3] Création de l'environnement virtuel isolé (.venv)...
+    python -m venv .venv
+    if %errorlevel% neq 0 (
+        echo [ERREUR] Échec de la création de l'environnement virtuel.
+        pause
+        exit /b
+    )
 )
 
-echo [3/3] Démarrage du serveur web local...
+REM 3. Vérification et mise à jour des dépendances
+echo [2/3] Vérification des dépendances (FastAPI, yt-dlp, FFmpeg portable)...
+.\.venv\Scripts\python.exe -m pip install --quiet --upgrade -r requirements.txt
+if %errorlevel% neq 0 (
+    echo [ATTENTION] Problème lors de la mise à jour des paquets. Tentative de continuation...
+)
+
+REM 4. Démarrage du serveur et ouverture automatique du navigateur
+echo [3/3] Démarrage du serveur TubeStream Pro...
 echo.
 echo -> Interface Locale : http://localhost:8000
-echo -> Interface Publique Netlify : https://tubestream-youtube-dl.netlify.app
+echo -> Appuyez sur Ctrl+C dans cette fenêtre pour arrêter le serveur.
 echo.
 
-REM Ouvre automatiquement l'interface web dans le navigateur
 start "" powershell -Command "Start-Sleep -Seconds 2; Start-Process 'http://localhost:8000'"
 
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 pause
